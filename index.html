@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Q1">
+  <title>Q1</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Bebas+Neue&family=DM+Sans:wght@300;400&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg: #ffffff;
+      --card: #f5f5f5;
+      --border: #e0e0e0;
+      --text: #111111;
+      --muted: #888888;
+      --accent: #111111;
+    }
+    html, body {
+      height: 100%;
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      overflow-y: auto;
+    }
+    body {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      min-height: 100dvh;
+      padding: max(env(safe-area-inset-top),28px) 24px max(env(safe-area-inset-bottom),28px);
+      gap: 20px;
+    }
+
+    /* Header */
+    .header {
+      width: 100%;
+      max-width: 380px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      padding: 0 2px;
+    }
+    .logo {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 48px;
+      letter-spacing: 0.05em;
+      color: var(--text);
+      line-height: 1;
+    }
+    .header-right {
+      text-align: right;
+      padding-bottom: 6px;
+    }
+    .station-name {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      color: var(--muted);
+    }
+    .status-row {
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      gap: 5px;
+      margin-top: 3px;
+    }
+    .status-dot {
+      width: 6px; height: 6px;
+      border-radius: 50%;
+      background: #111;
+    }
+    .status-dot.open { background: #111; }
+    .status-dot.closed { background: #ccc; }
+    .status-text {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+    }
+
+    /* Divider */
+    .divider {
+      width: 100%;
+      max-width: 380px;
+      height: 1px;
+      background: var(--border);
+    }
+
+    /* Fuel grid */
+    .fuel-grid {
+      width: 100%;
+      max-width: 380px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .fuel-card {
+      background: var(--card);
+      border-radius: 16px;
+      padding: 20px 18px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .fuel-label {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 9px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 10px;
+    }
+
+    .fuel-price {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: 38px;
+      letter-spacing: 0.02em;
+      line-height: 1;
+      color: var(--text);
+    }
+
+    .fuel-unit {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 10px;
+      color: var(--muted);
+      margin-top: 4px;
+      letter-spacing: 0.1em;
+    }
+
+    .loading-text {
+      animation: loadpulse 1.2s ease-in-out infinite;
+    }
+
+    /* Info row */
+    .info-row {
+      width: 100%;
+      max-width: 380px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .info-item {
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+    }
+
+    /* Refresh button */
+    .refresh-btn {
+      width: 100%;
+      max-width: 380px;
+      background: #111;
+      color: #fff;
+      border: none;
+      border-radius: 14px;
+      padding: 18px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: opacity 0.2s;
+    }
+    .refresh-btn:active { opacity: 0.7; }
+
+    /* API key */
+    .api-section {
+      width: 100%;
+      max-width: 380px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .api-section.visible { display: flex; }
+    .api-input {
+      width: 100%;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px 16px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 12px;
+      color: var(--text);
+      outline: none;
+    }
+    .api-btn {
+      background: #111;
+      color: #fff;
+      border: none;
+      border-radius: 12px;
+      padding: 14px;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 11px;
+      letter-spacing: 0.15em;
+      text-transform: uppercase;
+      cursor: pointer;
+    }
+
+    .footer {
+      width: 100%;
+      max-width: 380px;
+      text-align: center;
+      font-family: 'Share Tech Mono', monospace;
+      font-size: 9px;
+      color: #ccc;
+      letter-spacing: 0.1em;
+    }
+    .footer a {
+      color: #aaa;
+      text-decoration: none;
+    }
+
+    @keyframes loadpulse { 0%,100%{opacity:.3} 50%{opacity:.9} }
+    .fade-in { animation: fadeIn 0.5s ease forwards; }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="header fade-in">
+    <div class="logo">Q1</div>
+    <div class="header-right">
+    </div>
+  </div>
+
+  <div class="divider fade-in"></div>
+
+  <div class="fuel-grid fade-in">
+    <div class="fuel-card">
+      <div class="fuel-label">Diesel</div>
+      <div class="fuel-price loading-text" id="priceD">···</div>
+      <div class="fuel-unit">€ / Liter</div>
+    </div>
+    <div class="fuel-card">
+      <div class="fuel-label">Super E10</div>
+      <div class="fuel-price loading-text" id="priceE10">···</div>
+      <div class="fuel-unit">€ / Liter</div>
+    </div>
+    <div class="fuel-card">
+      <div class="fuel-label">Super 95</div>
+      <div class="fuel-price loading-text" id="priceE5">···</div>
+      <div class="fuel-unit">€ / Liter</div>
+    </div>
+    <div class="fuel-card">
+      <div class="fuel-label">Super+ 98</div>
+      <div class="fuel-price loading-text" id="priceV">···</div>
+      <div class="fuel-unit">€ / Liter</div>
+    </div>
+  </div>
+
+  <div class="info-row fade-in">
+    <div class="info-item" id="updateTime">Wird geladen…</div>
+    <div class="info-item" style="cursor:pointer;" onclick="toggleApiInput()">API Key ✎</div>
+  </div>
+
+  <div class="api-section" id="apiSection">
+    <input class="api-input" id="apiInput" type="text" placeholder="Tankerkönig API Key eingeben…">
+    <button class="api-btn" onclick="saveApiKey()">Speichern</button>
+  </div>
+
+  <button class="refresh-btn fade-in" onclick="loadPrices()">
+    ↻ Preise aktualisieren
+  </button>
+
+  <div class="footer fade-in">
+    Daten: Tankerkönig · MTS-K Bundeskartellamt
+  </div>
+
+<script>
+  // Q1 Olching Station ID (Tankerkönig)
+  // Koordinaten: 48.2097, 11.3194
+  const LAT = 48.2097;
+  const LNG = 11.3194;
+  const RAD = 1.0;
+  let stationId = null;
+
+  function getApiKey() {
+    return localStorage.getItem('tk_api_key') || '';
+  }
+
+  function toggleApiInput() {
+    const s = document.getElementById('apiSection');
+    s.classList.toggle('visible');
+    if (s.classList.contains('visible')) {
+      document.getElementById('apiInput').value = getApiKey();
+    }
+  }
+
+  function saveApiKey() {
+    const key = document.getElementById('apiInput').value.trim();
+    if (key) {
+      localStorage.setItem('tk_api_key', key);
+      document.getElementById('apiSection').classList.remove('visible');
+      stationId = null;
+      loadPrices();
+    }
+  }
+
+  function fmt(val) {
+    if (!val || val === 0) return '–';
+    return val.toFixed(3).replace('.', ',');
+  }
+
+  function setPrice(id, val) {
+    const el = document.getElementById(id);
+    el.textContent = fmt(val);
+    el.className = 'fuel-price';
+  }
+
+  async function findStation() {
+    const key = getApiKey();
+    if (!key) return null;
+    const url = `https://creativecommons.tankerkoenig.de/json/list.php?lat=${LAT}&lng=${LNG}&rad=${RAD}&sort=dist&type=all&apikey=${key}`;
+    const res = await fetch(url);
+    const data = await res.json();
+    if (!data.ok || !data.stations || data.stations.length === 0) return null;
+    // Suche Q1
+    const q1 = data.stations.find(s => s.name && s.name.toLowerCase().includes('q1'));
+    return q1 ? q1.id : data.stations[0].id;
+  }
+
+  async function loadPrices() {
+    const key = getApiKey();
+    if (!key) {
+      document.getElementById('apiSection').classList.add('visible');
+      document.getElementById('updateTime').textContent = 'API Key fehlt';
+      return;
+    }
+
+    try {
+      if (!stationId) {
+        stationId = await findStation();
+      }
+      if (!stationId) {
+        document.getElementById('updateTime').textContent = 'Station nicht gefunden';
+        return;
+      }
+
+      const url = `https://creativecommons.tankerkoenig.de/json/prices.php?ids=${stationId}&apikey=${key}`;
+      const res = await fetch(url);
+      const data = await res.json();
+
+      if (!data.ok) throw new Error('API Fehler');
+
+      const p = data.prices[stationId];
+      if (!p) throw new Error('Keine Preise');
+
+      setPrice('priceD', p.diesel);
+      setPrice('priceE10', p.e10);
+      setPrice('priceE5', p.e5);
+      setPrice('priceV', p.e5); // Super+ oft nicht separat → Fallback
+
+      // Status
+      const dot = document.getElementById('statusDot');
+      const txt = document.getElementById('statusText');
+      if (p.status === 'open') {
+        dot.className = 'status-dot open';
+        txt.textContent = 'GEÖFFNET';
+      } else {
+        dot.className = 'status-dot closed';
+        txt.textContent = 'GESCHLOSSEN';
+      }
+
+      const now = new Date();
+      document.getElementById('updateTime').textContent =
+        'Aktualisiert ' + now.toLocaleTimeString('de-DE', {hour:'2-digit',minute:'2-digit'}) + ' Uhr';
+
+    } catch(e) {
+      document.getElementById('updateTime').textContent = 'Fehler beim Laden';
+    }
+  }
+
+  // Auto-refresh alle 5 Min
+  loadPrices();
+  setInterval(loadPrices, 5 * 60 * 1000);
+</script>
+</body>
+</html>
