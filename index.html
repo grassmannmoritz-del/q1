@@ -33,8 +33,6 @@
       padding: max(env(safe-area-inset-top),28px) 24px max(env(safe-area-inset-bottom),28px);
       gap: 20px;
     }
-
-    /* Header */
     .header {
       width: 100%;
       max-width: 380px;
@@ -50,47 +48,13 @@
       color: var(--text);
       line-height: 1;
     }
-    .header-right {
-      text-align: right;
-      padding-bottom: 6px;
-    }
-    .station-name {
-      font-family: 'Share Tech Mono', monospace;
-      font-size: 10px;
-      letter-spacing: 0.15em;
-      text-transform: uppercase;
-      color: var(--muted);
-    }
-    .status-row {
-      display: flex;
-      align-items: center;
-      justify-content: flex-end;
-      gap: 5px;
-      margin-top: 3px;
-    }
-    .status-dot {
-      width: 6px; height: 6px;
-      border-radius: 50%;
-      background: #111;
-    }
-    .status-dot.open { background: #111; }
-    .status-dot.closed { background: #ccc; }
-    .status-text {
-      font-family: 'Share Tech Mono', monospace;
-      font-size: 10px;
-      letter-spacing: 0.1em;
-      color: var(--muted);
-    }
-
-    /* Divider */
+    .header-right { text-align: right; padding-bottom: 6px; }
     .divider {
       width: 100%;
       max-width: 380px;
       height: 1px;
       background: var(--border);
     }
-
-    /* Fuel grid */
     .fuel-grid {
       width: 100%;
       max-width: 380px;
@@ -98,15 +62,11 @@
       grid-template-columns: 1fr 1fr;
       gap: 12px;
     }
-
     .fuel-card {
       background: var(--card);
       border-radius: 16px;
       padding: 20px 18px;
-      position: relative;
-      overflow: hidden;
     }
-
     .fuel-label {
       font-family: 'Share Tech Mono', monospace;
       font-size: 9px;
@@ -115,7 +75,6 @@
       color: var(--muted);
       margin-bottom: 10px;
     }
-
     .fuel-price {
       font-family: 'Bebas Neue', sans-serif;
       font-size: 38px;
@@ -123,7 +82,6 @@
       line-height: 1;
       color: var(--text);
     }
-
     .fuel-unit {
       font-family: 'Share Tech Mono', monospace;
       font-size: 10px;
@@ -131,12 +89,7 @@
       margin-top: 4px;
       letter-spacing: 0.1em;
     }
-
-    .loading-text {
-      animation: loadpulse 1.2s ease-in-out infinite;
-    }
-
-    /* Info row */
+    .loading-text { animation: loadpulse 1.2s ease-in-out infinite; }
     .info-row {
       width: 100%;
       max-width: 380px;
@@ -144,15 +97,12 @@
       justify-content: space-between;
       align-items: center;
     }
-
     .info-item {
       font-family: 'Share Tech Mono', monospace;
       font-size: 10px;
       letter-spacing: 0.1em;
       color: var(--muted);
     }
-
-    /* Refresh button */
     .refresh-btn {
       width: 100%;
       max-width: 380px;
@@ -170,11 +120,8 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      transition: opacity 0.2s;
     }
     .refresh-btn:active { opacity: 0.7; }
-
-    /* API key */
     .api-section {
       width: 100%;
       max-width: 380px;
@@ -206,7 +153,6 @@
       text-transform: uppercase;
       cursor: pointer;
     }
-
     .footer {
       width: 100%;
       max-width: 380px;
@@ -216,11 +162,6 @@
       color: #ccc;
       letter-spacing: 0.1em;
     }
-    .footer a {
-      color: #aaa;
-      text-decoration: none;
-    }
-
     @keyframes loadpulse { 0%,100%{opacity:.3} 50%{opacity:.9} }
     .fade-in { animation: fadeIn 0.5s ease forwards; }
     @keyframes fadeIn {
@@ -230,15 +171,11 @@
   </style>
 </head>
 <body>
-
   <div class="header fade-in">
     <div class="logo">Q1</div>
-    <div class="header-right">
-    </div>
+    <div class="header-right"></div>
   </div>
-
   <div class="divider fade-in"></div>
-
   <div class="fuel-grid fade-in">
     <div class="fuel-card">
       <div class="fuel-label">Diesel</div>
@@ -261,43 +198,29 @@
       <div class="fuel-unit">€ / Liter</div>
     </div>
   </div>
-
   <div class="info-row fade-in">
     <div class="info-item" id="updateTime">Wird geladen…</div>
     <div class="info-item" style="cursor:pointer;" onclick="toggleApiInput()">API Key ✎</div>
   </div>
-
   <div class="api-section" id="apiSection">
     <input class="api-input" id="apiInput" type="text" placeholder="Tankerkönig API Key eingeben…">
     <button class="api-btn" onclick="saveApiKey()">Speichern</button>
   </div>
-
-  <button class="refresh-btn fade-in" onclick="loadPrices()">
-    ↻ Preise aktualisieren
-  </button>
-
-  <div class="footer fade-in">
-    Daten: Tankerkönig · MTS-K Bundeskartellamt
-  </div>
+  <button class="refresh-btn fade-in" onclick="loadPrices()">↻ Preise aktualisieren</button>
+  <div class="footer fade-in">Daten: Tankerkönig · MTS-K Bundeskartellamt</div>
 
 <script>
-  // Q1 Olching Station ID (Tankerkönig)
-  // Koordinaten: 48.2097, 11.3194
-  const LAT = 48.2097;
-  const LNG = 11.3194;
-  const RAD = 1.0;
+  const LAT = 48.19942;
+  const LNG = 11.33610;
+  const RAD = 2.0;
   let stationId = null;
 
-  function getApiKey() {
-    return localStorage.getItem('tk_api_key') || '';
-  }
+  function getApiKey() { return localStorage.getItem('tk_api_key') || ''; }
 
   function toggleApiInput() {
     const s = document.getElementById('apiSection');
     s.classList.toggle('visible');
-    if (s.classList.contains('visible')) {
-      document.getElementById('apiInput').value = getApiKey();
-    }
+    if (s.classList.contains('visible')) document.getElementById('apiInput').value = getApiKey();
   }
 
   function saveApiKey() {
@@ -328,7 +251,6 @@
     const res = await fetch(url);
     const data = await res.json();
     if (!data.ok || !data.stations || data.stations.length === 0) return null;
-    // Suche Q1
     const q1 = data.stations.find(s => s.name && s.name.toLowerCase().includes('q1'));
     return q1 ? q1.id : data.stations[0].id;
   }
@@ -340,51 +262,30 @@
       document.getElementById('updateTime').textContent = 'API Key fehlt';
       return;
     }
-
     try {
-      if (!stationId) {
-        stationId = await findStation();
-      }
+      if (!stationId) stationId = await findStation();
       if (!stationId) {
         document.getElementById('updateTime').textContent = 'Station nicht gefunden';
         return;
       }
-
       const url = `https://creativecommons.tankerkoenig.de/json/prices.php?ids=${stationId}&apikey=${key}`;
       const res = await fetch(url);
       const data = await res.json();
-
       if (!data.ok) throw new Error('API Fehler');
-
       const p = data.prices[stationId];
       if (!p) throw new Error('Keine Preise');
-
       setPrice('priceD', p.diesel);
       setPrice('priceE10', p.e10);
       setPrice('priceE5', p.e5);
-      setPrice('priceV', p.e5); // Super+ oft nicht separat → Fallback
-
-      // Status
-      const dot = document.getElementById('statusDot');
-      const txt = document.getElementById('statusText');
-      if (p.status === 'open') {
-        dot.className = 'status-dot open';
-        txt.textContent = 'GEÖFFNET';
-      } else {
-        dot.className = 'status-dot closed';
-        txt.textContent = 'GESCHLOSSEN';
-      }
-
+      setPrice('priceV', p.e5);
       const now = new Date();
       document.getElementById('updateTime').textContent =
         'Aktualisiert ' + now.toLocaleTimeString('de-DE', {hour:'2-digit',minute:'2-digit'}) + ' Uhr';
-
     } catch(e) {
       document.getElementById('updateTime').textContent = 'Fehler beim Laden';
     }
   }
 
-  // Auto-refresh alle 5 Min
   loadPrices();
   setInterval(loadPrices, 5 * 60 * 1000);
 </script>
